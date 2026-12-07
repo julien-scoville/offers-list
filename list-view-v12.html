@@ -473,6 +473,20 @@ h2,.sec-h h2{font-size:18px;font-weight:600;letter-spacing:.02em}
 .tl-card .tl-M .tl-t,.tl-card .tl-F .tl-t{color:#041012}
 .tl-card .tl-r{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-left:auto;border-radius:11px;background:#EAF3FF;color:#2474E0;font-size:11.5px;font-weight:500;letter-spacing:.02em}
 .tl-card li{gap:12px}
+/* point info sheet */
+.pb small u{cursor:pointer;pointer-events:auto}
+.shade.pi{background:rgba(25,29,38,.24)}
+.sheet.pi{padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto}
+.sheet.pi .grab{width:40px;height:5px;background:#EBECF0;margin:0 auto}
+.pi-x{position:absolute;right:16px;top:24px;width:20px;height:20px;border-radius:50%;background:#828791;display:grid;place-items:center}
+.pi-x svg{width:10px;height:10px}
+.pi-x::after{content:'';position:absolute;inset:-12px}
+.sheet h3.pi-t{font-size:16.5px;font-weight:700;color:#1F2024;text-align:center;margin:12px 0 0;line-height:1.5;letter-spacing:.04em}
+.pi-h{font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1.5;margin-top:24px}
+.pi-h+.pi-p{margin-top:6px}.pi-p+.pi-h{margin-top:20px}
+.pi-h.y{color:#D9AE24}.pi-h.b{color:#2474E0}
+.pi-p{font-size:14px;line-height:1.7;letter-spacing:.02em;color:#5B616D}
+.pi-close{display:block;width:100%;margin:28px 0 0;height:52px;border-radius:26px;border:1.5px solid #DDDFE4;background:#fff;font-size:15px;font-weight:700;letter-spacing:.06em;color:#5B616D}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="#2F8CFF"/><path d="M2 20.5c0-4 3-6 7-6s7 2 7 6z" fill="#2F8CFF"/><circle cx="17" cy="7" r="3" fill="#84CAFF"/><path d="M15.5 13.2c4-.5 6.5 1.3 6.5 4.8v2h-4.5c0-2.6-.7-4.8-2-6.8z" fill="#84CAFF"/></symbol>
@@ -588,9 +602,9 @@ const members=o=>(D[o.id]&&D[o.id].mem)||0;                // applicants from th
 const mins=o=>{const d=DUR[o.id]||'';const h=d.match(/(\d+)時間/),m=d.match(/(\d+)分/);return h?h[1]*60:m?+m[1]:Infinity};
 const avail=(a,b)=>underReview(a)-underReview(b);
 // 新着: publish dates drive the 「新着！」 tag only (visual indicator, never a ranking factor). An offer counts as new for NEW_DAYS after publishing.
-const PUB={5:'2026-12-01',2:'2026-11-10',4:'2026-11-05',3:'2026-10-20',7:'2026-10-15',1:'2026-10-01',6:'2026-09-20',8:'2026-09-10',9:'2026-09-01'};
+const PUB={5:'2026-12-01T10:00',2:'2026-11-10',4:'2026-11-05',3:'2026-10-20',7:'2026-10-15',1:'2026-10-01',6:'2026-09-20',8:'2026-09-10',9:'2026-09-01'};
 const NEW_DAYS=14;
-const pubT=o=>PUB[o.id]?Date.parse(PUB[o.id]+'T00:00:00+09:00'):0;
+const pubT=o=>{const v=PUB[o.id];return v?Date.parse(v+(v.length>10?':00+09:00':'T00:00:00+09:00')):0};
 const isNew=o=>!underReview(o)&&!!PUB[o.id]&&(Date.now()-pubT(o))<NEW_DAYS*864e5&&Date.now()>=pubT(o);
 const newFirst=(a,b)=>(isNew(b)-isNew(a))||(isNew(a)&&isNew(b)?pubT(b)-pubT(a):0);           // offers already applied for sink to the bottom
 const SORT={rec:(a,b)=>avail(a,b)||rr(a)-rr(b),
@@ -621,7 +635,7 @@ const card=o=>`<button class="card" data-id="${o.id}">${banner(o)}<div class="tt
 const BT=h=>h==='high'?`<span class="btag py">${ic('pl-yen')}高報酬</span>`:h==='new'?`<span class="btag pr">新着！</span>`:h==='time'?`<span class="btag pb">${ic('pl-watch')}5分以内</span>`:h==='circle'?`<span class="btag pg">${ic('pl-ppl')}仲間に人気</span>`:'';
 const btag=o=>{const v=HLP[o.id];const L=(isNew(o)?['new']:[]).concat((Array.isArray(v)?v:v?[v]:[]).filter(x=>x!=='new'));return L.length?`<span class="btags">${L.map(BT).join('')}</span>`:''};
 const cdur=o=>{const d=DUR[o.id];return d?`<span class="otag og">${ic('tg-clock')}<span>${d}</span></span>`:''};
-const lcard=o=>underReview(o)?`<button class="card lc lc-rev" data-id="${o.id}"><div class="lc-bn">${banner(o)}</div><div class="ttl ctt">${ctitle(o)}</div>${cpts(o)}</button>`:`<button class="card lc" data-id="${o.id}"><div class="lc-bn">${banner(o)}${btag(o)}</div><div class="ttl ctt">${ctitle(o)}</div><div class="lc-tags">${cdur(o)}<span class="lc-pts"><span class="otag oy">団体${num(o.cp)}円分</span><span class="otag ob">個人${num(o.mp)}円分</span></span></div></button>`;
+const lcard=o=>`<button class="card lc" data-id="${o.id}"><div class="lc-bn">${banner(o)}${btag(o)}</div><div class="ttl ctt">${ctitle(o)}</div><div class="lc-tags">${cdur(o)}<span class="lc-pts"><span class="otag oy">団体${num(o.cp)}円分</span><span class="otag ob">個人${num(o.mp)}円分</span></span></div></button>`;
 const empty=()=>`<div class="empty"><strong>条件に合うオファーが見つかりませんでした</strong>条件を変更して、もう一度探してみてください。</div>`;
 const tile=(k,n,l)=>`<button class="tile" data-go="${k}">${ic(n)}<span>${l}</span></button>`;
 
@@ -718,7 +732,7 @@ const D={
 
 🌱 **「まずは相談してみたい」でもOK！**
 就活の方向性を整理しながら、自分に合った企業を見つけたい28卒の方におすすめです。`},
-2:{sp:'ナッジ株式会社',gp:2000,pp:2000,mem:4,tlCard:1,tl:[['M','mobileO','Nudgeカード学生部に申し込む','約20分'],['m','','申込完了の証明を提出する'],['m','','審査に通過し、カードの到着を待つ','約1週間'],['M','cardO','Nudgeカードを有効化する'],['m','','スポンサーが条件達成を確認','約3週間'],['F','yen','承認されるとポイント獲得！']],desc:`🎓 学生生活をもっと自由に！Nudge Card 学生部 💳✨
+2:{sp:'ナッジ株式会社',gp:2000,pp:2000,mem:4,tlCard:1,tl:[['M','mobileO','Nudgeカード学生部に申し込む','約10分'],['m','','申込完了の証明を提出する'],['m','','審査に通過し、カードの到着を待つ','約1週間'],['M','cardO','Nudgeカードを有効化する'],['m','','スポンサーが条件達成を確認','約3週間'],['F','yen','承認されるとポイント獲得！']],desc:`🎓 学生生活をもっと自由に！Nudge Card 学生部 💳✨
 「Nudge Card 学生部」は、学生のライフスタイルに合わせて使えるクレジットカードです。
 年会費は永年無料で、アルバイトをしていなくても申し込みできます。🙌
 
@@ -764,7 +778,7 @@ function openDetail(id){
  $('#detail').innerHTML=`<div class="bar"><button class="back" ${AS?'data-gostat':'data-back'} aria-label="戻る">${ic('chev')}</button>${AS?'オファー詳細':''}</div>
  <div class="d-pad">${AS?`<div class="ns-badge d-badge">${ic('ns-clk')}<span>審査中</span></div>`:''}<div class="bn"><img src="${IMGD[id]||IMG[id]}" alt=""></div><div class="d-ttl">${d.t||o.t}</div>
  ${AS?'':spRow}
- <div class="pbox"><div class="pb y"><small>団体ポイント<u>?</u></small><strong>${num(o.cp)}円分</strong></div><div class="pb b"><small>個人ポイント<u>?</u></small><strong>${num(o.mp)}円分</strong></div></div>
+ <div class="pbox"><div class="pb y"><small>団体ポイント<u role="button" tabindex="0" aria-label="ポイントの仕組み" data-pinfo>?</u></small><strong>${num(o.cp)}円分</strong></div><div class="pb b"><small>個人ポイント<u role="button" tabindex="0" aria-label="ポイントの仕組み" data-pinfo>?</u></small><strong>${num(o.mp)}円分</strong></div></div>
  ${AS?spRow:''}
  ${d.mem?`<div class="d-hrow"><h3 class="d-h">同じサークルの申込者 (${d.mem}人)</h3><span class="link" style="padding:0">一覧を見る</span></div><div class="avs">${NAMES.slice(0,Math.min(d.mem,NAMES.length)).map(n=>`<i>${n}</i>`).join('')}</div>`:''}
  <h3 class="d-h">対象者</h3><div class="d-tg"><span class="tag">${ic('tg-'+gi)}${gl}</span>${o.y.map(y=>`<span class="tag">${ic('tg-cap')}${y}</span>`).join('')}</div>
@@ -931,7 +945,7 @@ function openNCond(){
  $('#ncond').innerHTML=`${nbar('承認条件を確認する')}<div class="n-pad"><p class="nc-intro">ポイント獲得の対象となるには、すべての条件を満たす必要があります。</p>${nl(NCOND_CA)}</div>`;
  $('#ncond').scrollTop=0;push('ncond');
 }
-function ntl(){const T=[['D','','Nudgeカード学生部に申し込む','約20分'],['m','','申込完了の証明を提出する'],['m','','審査に通過し、カードの到着を待つ','約1週間'],['C','cardO','Nudgeカードを有効化する'],['m','','スポンサーが条件達成を確認','約3週間'],['P','yenO','承認されるとポイント獲得！']];
+function ntl(){const T=[['D','','Nudgeカード学生部に申し込む','約10分'],['m','','申込完了の証明を提出する'],['m','','審査に通過し、カードの到着を待つ','約1週間'],['C','cardO','Nudgeカードを有効化する'],['m','','スポンサーが条件達成を確認','約3週間'],['P','yenO','承認されるとポイント獲得！']];
  return `<ol class="tl tl-s">${T.map(([k,icn,t,nt],i)=>`<li class="tl-${k==='m'?'m':'M'} s-${k}${k==='m'&&i<3?' s-y'+(i===2?' s-y2':''):''}">${k==='m'?'<span class="tl-dot"></span>':`<span class="tl-ic">${k==='D'?CHK:ic('t-'+icn)}</span>`}<span class="tl-t">${t}</span>${nt?`<span class="tl-r">${nt}</span>`:''}</li>`).join('')}</ol>`}
 function openNEntry(){
  $('#nentry').innerHTML=`${nbar('申込情報')}<div class="n-pad">${nafter('申し込み後に必要な手続き')}
@@ -962,7 +976,15 @@ function renderInrev(){const L={done:[],rev:[O.find(o=>o.id===2)],ng:[]}[INR.tab
  <p class="ir-cnt">${L.length}件の結果</p>${L.length?`<div class="ir-list">${L.map(o=>{const c=`<button class="card lc ir-card" ${o.id===2?'data-ostat':`data-id="${o.id}"`}><div class="lc-bn">${banner(o)}${btag(o)}</div><div class="ttl ctt">${ctitle(o)}</div><div class="lc-tags"><span class="lc-pts"><span class="otag oy">団体${num(o.cp)}円分</span><span class="otag ob">個人${num(o.mp)}円分</span></span></div></button>`;return c}).join('')}</div>`:''}</div>`}
 
 function sheet(html){$('#sheet').innerHTML=html;$('#shade').classList.add('on');$('#sheet').classList.add('on')}
-function closeSheet(){$('#shade').classList.remove('on');$('#sheet').classList.remove('on')}
+function closeSheet(){$('#shade').classList.remove('on');$('#sheet').classList.remove('on');setTimeout(()=>{if(!$('#sheet').classList.contains('on')){$('#shade').classList.remove('pi');$('#sheet').classList.remove('pi')}},300)}
+function pointInfoSheet(){
+ sheet(`<div class="grab"></div><button class="pi-x" type="button" data-close aria-label="閉じる"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l6 6M11 5l-6 6"/></svg></button>
+ <h3 class="pi-t">ポイントの仕組み</h3>
+ <h4 class="pi-h y">団体ポイント</h4><p class="pi-p">メンバー全員で貯める共同ポイントです。管理者権限を持つメンバーのみ現金化できます。</p>
+ <h4 class="pi-h b">個人ポイント</h4><p class="pi-p">オファー達成で獲得できる個人のポイントです。ご自身のおこづかいとしてご利用ください。</p>
+ <button class="pi-close" type="button" data-close>閉じる</button>`);
+ $('#shade').classList.add('pi');$('#sheet').classList.add('pi');
+}
 const CATS=['クレジット・カード'];
 function filterSheet(){
  S.draft=[...S.cats];
@@ -977,7 +999,7 @@ function moreSheet(){
  <div class="sh-l" style="margin-top:24px">利用できるカテゴリーから探す</div>${r('career','bag','就活・採用')}${r('credit','card','クレジット・カード')}${r('app','app','アプリ・オンラインサービス')}${r('shop','shop','ショッピング・商品')}`);
 }
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-napp],[data-gostat],[data-nproof],[data-ncond],[data-nshow],[data-ostat],[data-nav],[data-inr],[data-irtab],[data-goinr],[data-nback],[data-nck],[data-nup],[data-nrm],[data-nnext],[data-nsubmit],[data-ndone],[data-nentry],[data-clpbtn],[data-app],[data-ck],[data-share],[data-tgl],[data-copy],[data-doshare],[data-id],[data-go],[data-back],[data-rm],[data-opt],[data-clear],[data-apply],[data-close]');
+ const t=e.target.closest('[data-pinfo],[data-napp],[data-gostat],[data-nproof],[data-ncond],[data-nshow],[data-ostat],[data-nav],[data-inr],[data-irtab],[data-goinr],[data-nback],[data-nck],[data-nup],[data-nrm],[data-nnext],[data-nsubmit],[data-ndone],[data-nentry],[data-clpbtn],[data-app],[data-ck],[data-share],[data-tgl],[data-copy],[data-doshare],[data-id],[data-go],[data-back],[data-rm],[data-opt],[data-clear],[data-apply],[data-close]');
  if(!t&&e.target.id==='shade')return closeSheet();
  if(!t)return;
  if(t.dataset.nck!==undefined){const i=+t.dataset.nck;NS.ck[i]=!NS.ck[i];nSave();t.setAttribute('aria-checked',NS.ck[i]);return}
@@ -994,6 +1016,7 @@ document.addEventListener('click',e=>{
  if('inr' in t.dataset){renderInrev();return push('inrev')}
  if(t.dataset.irtab){INR.tab=t.dataset.irtab;return renderInrev()}
  if('goinr' in t.dataset){INR.tab='rev';return resetTo(['mypage','inrev'])}
+ if('pinfo' in t.dataset)return pointInfoSheet();
  if('napp' in t.dataset)return openNApplied();
  if('gostat' in t.dataset){if(stack[stack.length-2]==='nstat')return back();const top=stack.pop();if(top){const el=$('#'+top);el.style.transition='none';el.classList.remove('on');el.offsetWidth;el.style.transition=''}return openNStat()}
  if('ndone' in t.dataset)return nFinish();
@@ -1017,7 +1040,7 @@ document.addEventListener('click',e=>{
  if('apply' in t.dataset){S.cats=[...S.draft];closeSheet();return renderEarn()}
  if('close' in t.dataset)closeSheet();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(stack[stack.length-1]==='share')back();else closeSheet()}if((e.key==='Enter'||e.key===' ')&&e.target.dataset.rm){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(stack[stack.length-1]==='share')back();else closeSheet()}if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'pinfo' in e.target.dataset){e.preventDefault();pointInfoSheet()}if((e.key==='Enter'||e.key===' ')&&e.target.dataset.rm){e.preventDefault();e.target.click()}});
 renderEarn();nav();
 </script></body></html>
 

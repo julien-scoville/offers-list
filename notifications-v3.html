@@ -1209,7 +1209,7 @@ const NT=(()=>{
  const navRow=(a,t,v,dis)=>`<button type="button" class="nt-row" data-nt="${a}" ${dis?'disabled aria-disabled="true"':''}><span class="nt-tx"><b>${t}</b></span><span class="nt-val">${v}</span>${chev}</button>`;
  const ORD=SLOTS.map(x=>x[0]);const srt=a=>[...a].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y));
  const ranges=a=>{const r=[];srt(a).forEach(k=>{const [,,t]=slot(k),[f,e]=t.split('〜'),l=r[r.length-1];if(l&&l[1]===f)l[1]=e;else r.push([f,e])});return r.map(([f,e])=>`${f}〜${e}`)};
- const slotTxt=a=>!a.length?'即時通知':a.length<=3?srt(a).map(k=>slot(k)[1]).join('・'):`${a.length}つの時間帯`;
+ const slotTxt=a=>!a.length?'何時でも':a.length<=3?srt(a).map(k=>slot(k)[1]).join('・'):`${a.length}つの時間帯`;
  const noteTxt=()=>`${!S.slots.length?'新着オファーが公開されたらすぐに':`新着オファーを${ranges(S.slots).join('、')}の間に`}${S.freq==='each'?'':S.freq==='weekly'?'、週1回まで':'、1日1回まで'}お知らせします。`;
  function flash(text,undo){const t=$('#ntToast');clearTimeout(timer);S.undo=undo||null;t.querySelector('span').textContent=text;t.querySelector('button').hidden=!undo;t.classList.add('on');timer=setTimeout(hide,undo?4500:2400)}
  function hide(){clearTimeout(timer);S.undo=null;$('#ntToast').classList.remove('on')}
@@ -1263,7 +1263,7 @@ const NT=(()=>{
    if(k==='pause'){const was=S.paused;S.pauseC=t.c;S.paused=t.c!=='none';S.pauseAt=resumeOf(t.c);shutSheet();render();
     flash(!S.paused?(was?'通知を再開しました':'通知を受け取ります'):S.pauseC==='perm'?'通知を一時停止しました':`${resumeTxt(S.pauseAt,S.pauseC)}まで通知を一時停止しました`);return}
    if(k==='freq'){S.freq=t.f;shutSheet();render();flash(`お知らせの頻度を「${fq(S.freq)[3]}」にしました`);return}
-   if(k==='slot'){S.slots=srt(t.s);shutSheet();render();flash(!S.slots.length?'即時通知にしました':`${S.slots.length}つの時間帯で通知を受け取ります`)}
+   if(k==='slot'){S.slots=srt(t.s);shutSheet();render();flash(!S.slots.length?'何時でも受け取るようにしました':`${S.slots.length}つの時間帯で通知を受け取ります`)}
   },
   mkt(){S.mkt=!S.mkt;render();flash(S.mkt?'キャンペーンメールをオンにしました':'配信を停止しました。大切なお知らせは引き続き届きます。')},
   close:shutSheet

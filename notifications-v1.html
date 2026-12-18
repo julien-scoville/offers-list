@@ -515,7 +515,7 @@ h2,.sec-h h2{font-size:18px;font-weight:600;letter-spacing:.02em}
 .nt-sum.p i{background:#FFF4D6;color:#B7860B}
 .nt-sum b{display:block;font-size:14px;font-weight:700;letter-spacing:.03em;line-height:1.45;color:#1B1B1F}
 .nt-sum small{display:block;margin-top:2px;font-size:12px;color:#6B6F78;letter-spacing:.03em;line-height:1.5}
-.nt-sec.nt-dim h3,.nt-sec.nt-dim .nt-card,.nt-sec.nt-dim .nt-note{opacity:.42;pointer-events:none}
+.nt-sec.nt-dim h3,.nt-sec.nt-dim .nt-freq,.nt-sec.nt-dim .nt-note{opacity:.42;pointer-events:none}
 .nt-freq{display:flex;flex-direction:column;gap:8px}
 .nt-fo{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px;border:1.5px solid #E3E5E9;border-radius:14px;background:#fff;text-align:left;color:#1B1B1F;flex-direction:column}
 button.nt-fo{flex-direction:row}
@@ -529,15 +529,6 @@ button.nt-fo{flex-direction:row}
 .nt-sl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:8px 12px;border:1.5px solid #E3E5E9;border-radius:12px;background:#fff;text-align:left;color:#1B1B1F}
 .nt-sl b{font-size:13.5px;font-weight:700;letter-spacing:.03em}.nt-sl span{font-size:11.5px;color:#6B6F78;letter-spacing:.02em}
 .nt-sl.on{border-color:#1FB26B;background:#E7F7EE}
-.nt-trow{display:flex;align-items:center;gap:8px;width:100%;margin-top:2px;padding:12px 2px 0 34px;border-top:1px solid #D9EFE3;text-align:left;color:#1B1B1F}
-.nt-trow span{flex:1;font-size:13px;color:#5B616D;letter-spacing:.03em}
-.nt-trow b{font-size:13.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-.nt-sum>div{flex:1;min-width:0}
-.nt-sumbtn{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--yellow);font-size:12.5px;font-weight:700;color:#1B1B1F;letter-spacing:.03em}
-.nt-pv{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:#F1F2F4}
-.nt-pvi{flex:none;width:34px;height:34px;border-radius:9px;background:var(--yellow);display:grid;place-items:center;font-size:11px;font-weight:800;color:#1B1B1F}
-.nt-pv div{display:flex;flex-direction:column;gap:1px;min-width:0}
-.nt-pv small{font-size:11px;color:#6B6F78}.nt-pv b{font-size:13px;font-weight:700;color:#1B1B1F}.nt-pv span{font-size:12px;color:#4F5560}
 .sheet.nt{padding:10px 20px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;max-height:92%}
 .sheet.nt .grab{margin:0 auto}
 .sheet.nt h3.nt-h{margin:4px 0 0;padding:0;font-size:17px;font-weight:700;letter-spacing:.03em;color:#1B1B1F;text-align:left}
@@ -1180,80 +1171,75 @@ const NT=(()=>{
  const tm=d=>`${d.getHours()}:${p2(d.getMinutes())}`;
  const SLOTS=[['early','早朝','6:00〜8:00'],['morning','午前','8:00〜12:00'],['earlyaft','昼過ぎ','12:00〜15:00'],['lateaft','夕方','15:00〜18:00'],['evening','夜','18:00〜21:00'],['late','夜遅め','21:00〜24:00']];
  const slot=k=>SLOTS.find(s=>s[0]===k);
- const OFF=[['1d','1日後',1],['3d','3日後',3],['1w','1週間後',7],['manual','自分でオンにするまで',0]];
- const resumeOf=c=>c==='manual'?null:plus(OFF.find(p=>p[0]===c)[2]);
- const resumeTxt=(d,c)=>c==='manual'?'自分でオンにするまで':`${fd(d)} ${tm(d)}`;
- const S={on:true,offC:null,resumeAt:null,freq:'each',slot:'evening',mkt:true,sheet:null,tmp:null,undo:null};
+ const PAUSE=[['1d','1日間',1],['3d','3日間',3],['1w','1週間',7],['perm','無期限',0]];
+ const resumeOf=c=>c==='perm'?null:plus(PAUSE.find(p=>p[0]===c)[2]);
+ const resumeTxt=(d,c)=>c==='perm'?'オフにするまで':`${fd(d)} ${tm(d)}`;
+ const S={paused:false,pauseC:null,pauseAt:null,freq:'daily',slot:'evening',mkt:true,sheet:null,tmp:null,undo:null};
  let timer;
  const sw=on=>`<span class="nt-sw${on?' on':''}" aria-hidden="true"></span>`;
  const chev='<svg class="nt-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const tick='<span class="nt-tick" aria-hidden="true"><svg viewBox="0 0 17 14"><path d="M1.5 7.5l4.5 4.5L15.5 1.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
  const swRow=(a,on,t,d)=>`<button type="button" class="nt-row" role="switch" aria-checked="${on}" data-nt="${a}"><span class="nt-tx"><b>${t}</b><span>${d}</span></span>${sw(on)}</button>`;
- const bell='<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
- const bellOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3.2A6 6 0 0 1 18 8c0 3 .5 5 1.2 6.5M17 17H3s3-2 3-9c0-.6.1-1.2.3-1.8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3 3l18 18"/></svg>';
- const slotTxt=()=>`${slot(S.slot)[1]}（${slot(S.slot)[2]}）`;
+ const freqTxt=()=>S.freq==='each'?'新着があるたびに':`毎日 ${slot(S.slot)[1]}（${slot(S.slot)[2]}）に`;
  function summary(){
-  if(!S.on)return `<div class="nt-sum p"><i aria-hidden="true">${bellOff}</i><div><b>プッシュ通知はオフです</b><small>${S.offC==='manual'?'オンにするまで通知は届きません':resumeTxt(S.resumeAt,S.offC)+'に自動でオンに戻ります'}</small></div><button type="button" class="nt-sumbtn" data-nt="allow">オンにする</button></div>`;
-  return `<div class="nt-sum"><i aria-hidden="true">${bell}</i><div>${S.freq==='each'?'<b>新着があるたびにお知らせします</b><small>オファーが公開されたらすぐに届きます</small>':`<b>毎日 ${slotTxt()}に1回</b><small>その日の新着オファーをまとめてお知らせします</small>`}</div></div>`;
+  if(S.paused)return `<div class="nt-sum p"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></i><div><b>${S.pauseC==='perm'?'通知を一時停止中':resumeTxt(S.pauseAt,S.pauseC)+'まで一時停止中'}</b><small>再開後は${freqTxt()}お知らせします</small></div></div>`;
+  return `<div class="nt-sum"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><div>${S.freq==='each'?'<b>新着があるたびにお知らせします</b><small>オファーが公開されたらすぐに届きます</small>':`<b>毎日 ${slot(S.slot)[1]}（${slot(S.slot)[2]}）に1回</b><small>新着オファーがあれば、この時間帯に1回だけお知らせします</small>`}</div></div>`;
  }
  function flash(text,undo){const t=$('#ntToast');clearTimeout(timer);S.undo=undo||null;t.querySelector('span').textContent=text;t.querySelector('button').hidden=!undo;t.classList.add('on');timer=setTimeout(hide,undo?4500:2400)}
  function hide(){clearTimeout(timer);S.undo=null;$('#ntToast').classList.remove('on')}
  function render(){
   const el=$('#nset'),top=el.scrollTop,d=S.freq==='daily';
   el.innerHTML=`<div class="bar"><button class="back" data-back aria-label="戻る">${ic('chev')}</button>通知設定</div>
+  ${summary()}
   <section class="nt-sec" aria-labelledby="nth1"><h3 id="nth1">プッシュ通知</h3><div class="nt-card">
-   ${swRow('allow',S.on,'プッシュ通知を受け取る','新着オファーや申請状況をお知らせします')}
-   ${!S.on?`<button type="button" class="nt-row" data-nt="offedit"><span class="nt-tx"><b>再開</b></span><span class="nt-val">${resumeTxt(S.resumeAt,S.offC)}</span>${chev}</button>`:''}
+   ${swRow('pause',S.paused,'通知を一時停止','1日〜好きな期間だけ、通知をお休みできます')}
+   ${S.paused?`<button type="button" class="nt-row" data-nt="pauseedit"><span class="nt-tx"><b>再開</b></span><span class="nt-val">${resumeTxt(S.pauseAt,S.pauseC)}</span>${chev}</button>`:''}
   </div></section>
-  <section class="nt-sec${S.on?'':' nt-dim'}" aria-labelledby="nth2"${S.on?'':' aria-disabled="true"'}><h3 id="nth2">新着オファーのお知らせ</h3>
-   <div class="nt-card">
-    ${swRow('daily',!d,'新着があるたびに受け取る','オファーが公開されたらすぐにお知らせ')}
-    ${d?`<button type="button" class="nt-row" data-nt="slotedit"><span class="nt-tx"><b>お届けする時間帯</b></span><span class="nt-val">${slotTxt()}</span>${chev}</button>`:''}
-   </div><p class="nt-note">${d?'オフの間は、選んだ時間帯にその日の新着をまとめて1日1回お知らせします。新着がない日は届きません。':'オフにすると、選んだ時間帯に1日1回だけお知らせします。'}</p></section>
+  <section class="nt-sec${S.paused?' nt-dim':''}" aria-labelledby="nth2"${S.paused?' aria-disabled="true"':''}><h3 id="nth2">新着オファーのお知らせ</h3>
+   <div class="nt-freq" role="radiogroup" aria-labelledby="nth2">
+    <button type="button" class="nt-fo${d?'':' on'}" role="radio" aria-checked="${!d}" data-nt="each" ${S.paused?'tabindex="-1"':''}><span class="nt-rd" aria-hidden="true"></span><span class="nt-tx"><b>新着があるたびに</b><span>公開されたらすぐにお知らせ。チャンスを逃したくない方に</span></span></button>
+    <div class="nt-fo${d?' on':''}"><button type="button" class="nt-fb" role="radio" aria-checked="${d}" data-nt="daily" ${S.paused?'tabindex="-1"':''}><span class="nt-rd" aria-hidden="true"></span><span class="nt-tx"><b>1日1回まで</b><span>新着があっても、通知はお好きな時間帯に1日1回だけ。通知を減らしたい方に</span></span></button>
+     ${d?`<div class="nt-slots" role="radiogroup" aria-label="お届けする時間帯">${SLOTS.map(([k,l,t])=>`<button type="button" class="nt-sl${S.slot===k?' on':''}" role="radio" aria-checked="${S.slot===k}" data-nt="slot" data-v="${k}" ${S.paused?'tabindex="-1"':''}><b>${l}</b><span>${t}</span></button>`).join('')}</div>`:''}
+    </div>
+   </div><p class="nt-note">新着がない日は届きません。</p></section>
   <section class="nt-sec" aria-labelledby="nth3"><h3 id="nth3">メール</h3><div class="nt-card">
    ${swRow('mkt',S.mkt,'キャンペーンメール','お得なキャンペーンや特集をお届けします')}
   </div><p class="nt-note">申請状況やアカウントに関する大切なお知らせは、設定に関わらずお送りします。</p></section>`;
   el.scrollTop=top;
  }
  function sheetHTML(){
-  const t=S.tmp;
-  if(S.sheet==='slot'){const k=t.s,sl=k&&slot(k),h=sl?sl[2].split('〜')[0]:'';
-   return `<div class="grab"></div><h3 class="nt-h">1日1回にする</h3><p class="nt-p">新着オファーをお知らせする時間帯を選んでください。</p>
-   <div class="nt-grid" role="radiogroup" aria-label="お届けする時間帯">${SLOTS.map(([v,l,tt])=>`<button type="button" class="nt-opt" role="radio" aria-checked="${k===v}" data-nt="sc" data-v="${v}"><b>${l}</b><span>${tt}</span>${tick}</button>`).join('')}</div>
-   <button type="button" class="nt-cta" data-nt="slotok" ${k?'':'disabled'}>${sl?`${sl[1]}（${sl[2]}）に設定する`:'時間帯を選んでください'}</button>
-   <button type="button" class="nt-ghost" data-nt="close">キャンセル</button>`}
-  if(S.sheet==='off'){const c=t.c,dd=c&&c!=='manual'?resumeOf(c):null;
-   const cta=!c?'再開するタイミングを選んでください':c==='manual'?'通知をオフにする':`${fd(dd)}まで通知をオフにする`;
-   return `<div class="grab"></div><h3 class="nt-h">通知を再開するタイミング</h3>
-   <div class="nt-opts" role="radiogroup" aria-label="再開するタイミング">${OFF.map(([k,l])=>`<button type="button" class="nt-opt" role="radio" aria-checked="${c===k}" data-nt="oc" data-v="${k}"><span class="nt-tx"><b>${l}</b><span>${k==='manual'?'オンに戻すまで通知は届きません':resumeTxt(resumeOf(k),k)+'に自動でオン'}</span></span>${tick}</button>`).join('')}</div>
-   <button type="button" class="nt-cta" data-nt="offok" ${c?'':'disabled'}>${cta}</button>
-   <button type="button" class="nt-ghost" data-nt="close">キャンセル</button>`}
-  return '';
+  const t=S.tmp;if(S.sheet!=='pause')return '';
+  const c=t.c,dd=c?resumeOf(c):null;
+  const cta=!c?'期間を選んでください':c==='perm'?'通知を一時停止する':`${fd(dd)}まで一時停止する`;
+  return `<div class="grab"></div><h3 class="nt-h">通知を一時停止</h3><p class="nt-p">通知を停止する期間を選んでください。</p>
+  <div class="nt-opts" role="radiogroup" aria-label="停止する期間">${PAUSE.map(([k,l])=>`<button type="button" class="nt-opt" role="radio" aria-checked="${c===k}" data-nt="pc" data-v="${k}"><span class="nt-tx"><b>${l}</b><span>${k==='perm'?'オフにするまで停止します':resumeTxt(resumeOf(k),k)+'に再開'}</span></span>${tick}</button>`).join('')}</div>
+  <button type="button" class="nt-cta" data-nt="pauseok" ${c?'':'disabled'}>${cta}</button>
+  <button type="button" class="nt-ghost" data-nt="close">キャンセル</button>`;
  }
  function drawSheet(sel){$('#sheet').innerHTML=sheetHTML();if(sel){const f=$('#sheet').querySelector(sel);f&&f.focus({preventScroll:true})}}
  function openSheet(k,tmp){S.sheet=k;S.tmp=tmp;hide();sheet(sheetHTML());$('#sheet').classList.add('nt');$('#shade').classList.add('nt');const f=$('#sheet').querySelector('[aria-checked=true],.nt-opt');f&&f.focus({preventScroll:true})}
  function shutSheet(){S.sheet=null;S.tmp=null;closeSheet();setTimeout(()=>{if(!$('#sheet').classList.contains('on')){$('#sheet').classList.remove('nt');$('#shade').classList.remove('nt')}},300)}
- const openOff=()=>openSheet('off',{c:S.on?null:S.offC});
+ function cancel(){shutSheet()}
+ const openPause=()=>openSheet('pause',{c:S.paused?S.pauseC:null});
  const A={
-  allow(){if(S.on)openOff();else{S.on=true;S.offC=null;render();flash('プッシュ通知をオンにしました')}},
-  offedit:openOff,
-  oc(v){S.tmp.c=v;drawSheet(`[data-v="${v}"]`)},
-  offok(){if(!S.tmp.c)return;S.on=false;S.offC=S.tmp.c;S.resumeAt=resumeOf(S.offC);shutSheet();render();flash(S.offC==='manual'?'プッシュ通知をオフにしました':`${resumeTxt(S.resumeAt,S.offC)}まで通知をオフにしました`)},
-  daily(){if(!S.on)return;if(S.freq==='daily'){S.freq='each';render();flash('新着があるたびにお知らせします')}else openSheet('slot',{s:S.slot})},
-  slotedit(){if(!S.on)return;openSheet('slot',{s:S.slot})},
-  sc(v){S.tmp.s=v;drawSheet(`[data-v="${v}"]`)},
-  slotok(){if(!S.tmp.s)return;S.freq='daily';S.slot=S.tmp.s;shutSheet();render();flash(`毎日 ${slotTxt()}にまとめてお知らせします`)},
+  pause(){if(S.paused){S.paused=false;render();flash('通知を再開しました')}else openPause()},
+  pauseedit:openPause,
+  pc(v){S.tmp.c=v;drawSheet(`[data-v="${v}"]`)},
+  pauseok(){if(!S.tmp.c)return;S.paused=true;S.pauseC=S.tmp.c;S.pauseAt=resumeOf(S.pauseC);shutSheet();render();flash(S.pauseC==='perm'?'通知を一時停止しました':`${resumeTxt(S.pauseAt,S.pauseC)}まで通知を一時停止しました`)},
+  each(){if(S.paused)return;S.freq='each';render()},
+  daily(){if(S.paused)return;S.freq='daily';render()},
+  slot(v){if(S.paused)return;S.slot=v;render()},
   mkt(){S.mkt=!S.mkt;render();flash(S.mkt?'キャンペーンメールをオンにしました':'配信を停止しました。大切なお知らせは引き続き届きます。')},
-  close:shutSheet
+  close:cancel
  };
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-nset]')){render();return push('nset')}
   if(e.target.closest('#ntToast button')){const u=S.undo;hide();u&&u();return}
   const b=e.target.closest('[data-nt]');
   if(b&&!b.disabled&&A[b.dataset.nt])return A[b.dataset.nt](b.dataset.v);
-  if(e.target.id==='shade'&&S.sheet)shutSheet();
+  if(e.target.id==='shade'&&S.sheet)cancel();
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)shutSheet()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)cancel()});
  return {S,render};
 })();
 /* ===== 通知 ===== */
